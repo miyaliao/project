@@ -1,14 +1,13 @@
 package edu.sustech.xiangqi;
 
+import edu.sustech.xiangqi.model.ai.AiPlayer;
 import edu.sustech.xiangqi.model.ChessBoardModel;
+import edu.sustech.xiangqi.model.ai.Move;
+import edu.sustech.xiangqi.model.ai.RandomAiPlayer;
 import edu.sustech.xiangqi.ui.*;
 
 import javax.swing.*;
-import javax.swing.text.SimpleAttributeSet;
-import javax.swing.text.StyleConstants;
-import javax.swing.text.StyledDocument;
 import java.awt.*;
-import java.util.ArrayList;
 import java.util.List;
 
 public class GameFrame extends JFrame {
@@ -18,7 +17,6 @@ public class GameFrame extends JFrame {
     private BackgroundPanel bgpanel;
 
     private JButton restartButton; //1、加入重启的按钮
-    private JLabel turnLabel; //2、加入显示回合下棋的标签
     private JLabel timerLabel; //3、加入计时器
     private JLabel statusLabel;//4、状态板（显示将军或者游戏结束）
     private MoveTagColumn redTags;
@@ -27,22 +25,34 @@ public class GameFrame extends JFrame {
     private CardButton redCard;
     private CardButton blackCard;
 
+    private AiPlayer blackAi;  // 只给黑方用
+    private boolean blackIsAi = false;   // 人机对战：黑方 AI
 
-//    private
 
     private javax.swing.Timer turnTimer;
     private long turnStartMillis;
+    private final JFrame mainMenu;   // 主界面引用
 
 
-    public GameFrame() {
+    public GameFrame(boolean AiMode, MainFrame main) {
         super("中国象棋");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
+        blackIsAi = AiMode;
+        mainMenu = main;
 
         turnTimer = new javax.swing.Timer(1000, e-> updateTimerLabel());
 
         bgpanel = new BackgroundPanel();
         bgpanel.setLayout(null);
+
+        //todo: status标签，指示游戏是否结束，将军时出现check
+        statusLabel = new JLabel();
+        statusLabel.setBounds(365,50,200,30);
+        statusLabel.setFont(new Font("楷体", Font.BOLD, 28));
+        statusLabel.setForeground(Color.black); // 黑色字体
+        statusLabel.setText("777");
+        bgpanel.add(statusLabel);
 
         //加入棋盘
         model = new ChessBoardModel();
@@ -53,37 +63,26 @@ public class GameFrame extends JFrame {
         boardPanel.setBounds(400,30, boardSize.width, boardSize.height);
         bgpanel.add(boardPanel);
 
+
+        //todo: 计时器显示标签
+        timerLabel = new JLabel();
+        timerLabel.setBounds(1100,200,200,30);
+        timerLabel.setFont(new Font("楷体", Font.BOLD, 26));
+        timerLabel.setForeground(new Color(200, 220, 255)); // 冷色字体
+
+//        bgpanel.add(timerLabel);
+
         //2、重启按钮
         restartButton = new RoundButton("重新开始");
         restartButton.setBounds(1100,50,200,50);
         restartButton.setFont(new Font("楷体", Font.BOLD, 26 ));
         restartButton.addActionListener(e -> restartGame());
-//        bgpanel.add(restartButton);
+        restartButton.setVisible(false);
+        bgpanel.add(restartButton);
 
-        //3、回合显示标签
-        turnLabel = new JLabel();
-        turnLabel.setBounds(1100,150,200,30);
-        turnLabel.setFont(new Font("楷体", Font.BOLD, 26));
-        turnLabel.setForeground(new Color(255, 230, 180)); // 暖色字体
-//        bgpanel.add(turnLabel);
-        //
 
-        //4、计时器显示标签
-        timerLabel = new JLabel();
-        timerLabel.setBounds(1100,200,200,30);
-        timerLabel.setFont(new Font("楷体", Font.BOLD, 26));
-        timerLabel.setForeground(new Color(200, 220, 255)); // 冷色字体
-//        bgpanel.add(timerLabel);
 
-        //5、status标签，指示游戏是否结束，将军时出现check,
-        //将死时出现game over
-        statusLabel = new JLabel();
-        statusLabel.setBounds(450,200,200,30);
-        statusLabel.setFont(new Font("楷体", Font.BOLD, 28));
-        statusLabel.setForeground(new Color(255, 230, 180)); // 暖色字体
-//        bgpanel.add(statusLabel);
-
-        // 6、加入两个“最近三步”棋谱标签列
+        // 加入两个“最近三步”棋谱标签列
         redTags = new MoveTagColumn();
         redTags.setBounds(50, 700, 140, 120);   // 位置和大小你自己调
         bgpanel.add(redTags);
@@ -94,7 +93,7 @@ public class GameFrame extends JFrame {
         bgpanel.add(blackTags);
         blackTags.setActive(false);
 
-        //7、加入圆角卡牌
+        //加入圆角卡牌
         blackCard = new CardButton("");
 //                "<html><div style='text-align:center;'>"
 //                        + "<span style='font-size:20px;color:#000;'>暂停</span><br/>"
@@ -104,7 +103,7 @@ public class GameFrame extends JFrame {
         Image img = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\1001\\4.jpg").getImage();
         blackCard.setBackgroundImage(img);
         blackCard.setActive(false);
-//        pauseCard.addActionListener(e -> showPauseMenu());  // 点击事件
+        blackCard.addActionListener(e -> showPauseMenu());  // 点击事件
         bgpanel.add(blackCard);
 
         redCard = new CardButton("");
@@ -116,16 +115,14 @@ public class GameFrame extends JFrame {
         redCard.setBounds(200, 670, 140, 180); // 自己调位置
         Image img2 = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\1001\\17.jpg").getImage();
         redCard.setBackgroundImage(img2);
-        blackCard.addActionListener(e -> showPauseMenu());  // 点击事件
         bgpanel.add(redCard);
-
 
         setContentPane(bgpanel);
         setSize(1500, 950);
         setLocationRelativeTo(null);
-        updateTurnLabel();
         startTurnTimer();
         setVisible(true);
+        this.blackAi = new RandomAiPlayer(); // 先用随机 AI
     }
 
     private PauseOverlay pauseOverlay;
@@ -144,8 +141,14 @@ public class GameFrame extends JFrame {
             pauseOverlay = new PauseOverlay(
                     this::hidePauseMenu,
                     () -> {hidePauseMenu(); restartGame();},
-                    this::backtoMainMenu);
-//                    () -> boardPanel.undo());
+                    this::backtoMainMenu,
+            () -> {model.undo(model.isRedTurn());
+                    boardPanel.repaint();
+                    updatestatusLabel();
+                hidePauseMenu();
+                updateActive(model.isRedTurn());
+                remainTags();
+                });
         };
 
         setPaused(true);
@@ -162,36 +165,63 @@ public class GameFrame extends JFrame {
             pauseOverlay.setVisible(false);
         }
     }
-    private void backtoMainMenu(){
-        //todo:回到主界面
-    }
 
+    private void backtoMainMenu() {
+        // 先把暂停菜单藏掉
+        hidePauseMenu();
+        // 显示主界面
+        if (mainMenu != null) {
+            mainMenu.setVisible(true);
+        }
+        // 关闭当前对局窗口
+        GameFrame.this.dispose();
+    }
 
     private void updateLastThreeTags() {
         List<String> all = model.getRecorder().getRecords();
         if (all.isEmpty()) return;
-
         // 最后一条就是刚刚走的那一步
         String lastMove = all.get(all.size() - 1);
         int index = all.size();
-
         // 谁刚刚走完？
         boolean lastMoveRed = !model.isRedTurn(); // 因为 movePiece 之后轮到对方
-
         if (lastMoveRed) {
             redTags.addMove(index+" "+lastMove);
         } else {
             blackTags.addMove(index+" "+lastMove);
         }
-
         // 设置哪一方是“当前方”（不透明）
-        redTags.setActive(lastMoveRed);
-        redCard.setActive(lastMoveRed);
-        blackTags.setActive(!lastMoveRed);
-        blackCard.setActive(!lastMoveRed);
+        updateActive(lastMoveRed);
         scheduleSwitchActiveAfterDelay();
-
     }
+
+    private void remainTags() {
+        List<String> all = model.getRecorder().getRecords();
+        int index = all.size();
+        boolean red = model.isRedTurn(); // 红方悔棋，isredturn,
+        if (index>=6) {
+            String lastMove = all.get(index-6);
+            if (red) {
+                redTags.deleteMove(index-5+" "+lastMove);
+            } else {
+                blackTags.deleteMove(index-5 + " " +lastMove);
+            }
+        }else {
+            if (red) {
+                redTags.deleteMove("");
+            } else {
+                blackTags.deleteMove("");
+            }
+        }
+    }
+
+    private void updateActive(boolean red) {
+        redTags.setActive(red);
+        redCard.setActive(red);
+        blackTags.setActive(!red);
+        blackCard.setActive(!red);
+    }
+
 
     private void scheduleSwitchActiveAfterDelay() {
         // 如果上一次的计时还没跑完，先停掉
@@ -201,10 +231,7 @@ public class GameFrame extends JFrame {
 
         switchTimer = new javax.swing.Timer(800, e -> {
             boolean redToMove = model.isRedTurn(); // 当前该谁走
-            redTags.setActive(redToMove);
-            redCard.setActive(redToMove);
-            blackTags.setActive(!redToMove);
-            blackCard.setActive(!redToMove);
+            updateActive(redToMove);
         });
         switchTimer.setRepeats(false); // 只执行一次
         switchTimer.start();
@@ -215,29 +242,30 @@ public class GameFrame extends JFrame {
     public void restartGame(){
         model.resetGame();
         boardPanel.repaint();
-//        updateTurnLabel();
+        updatestatusLabel();
+        restartButton.setVisible(false);
 //        startTurnTimer();
     }
 
     public void endGame(){
         //显示哪一方获胜
         stopTurnTimer();
-//        updatestatusLabel();
+        updatestatusLabel();
     }
 
-    private void updateTurnLabel(){
-        if (model.isRedTurn()){
-            turnLabel.setForeground(Color.RED);
-            turnLabel.setText("当前回合：红方");
-        }else {
-            turnLabel.setForeground(Color.BLACK);
-            turnLabel.setText("当前回合：黑方");
-        }
-    }
 
     private void updatestatusLabel(){
-        if (model.showGameState() != ChessBoardModel.GameState.ONGOING){statusLabel.setText("游戏结束！");}
-        if (model.showIncheck()){statusLabel.setText("将军！");}
+//        System.out.println(
+//                "redTurn=" + model.isRedTurn()
+//                        + ", redInCheck=" + model.isInCheck(true)
+//                        + ", blackInCheck=" + model.isInCheck(false)
+//                        + ", isCurrentSideInCheck=" + model.isCurrentSideInCheck()
+//        );
+
+        if (model.showGameState() == ChessBoardModel.GameState.RED_WIN){statusLabel.setText("红方胜利！");}
+        else if (model.showGameState() == ChessBoardModel.GameState.BLACK_WIN){statusLabel.setText("黑方胜利！");}
+        else if (model.isCurrentSideInCheck()){statusLabel.setText("将军！");}
+        else {statusLabel.setText("");}
     }
 
     private void startTurnTimer(){
@@ -258,22 +286,46 @@ public class GameFrame extends JFrame {
         timerLabel.setText("用时： " + elapsedSeconds + "秒");
     }
 
-//    public void onTurnChanged(){
-//        updateTurnLabel();
-////        startTurnTimer();
-//    }
 
     public void onMoveSuccess(){
-        updateTurnLabel();
         updatestatusLabel();
         updateLastThreeTags();
-        //startTurnTimer;
-
         ChessBoardModel.GameState state = model.showGameState();
-
         if (state != ChessBoardModel.GameState.ONGOING){
             endGame();
+            restartButton.setVisible(true);
+        }
+        if (blackIsAi && !model.isRedTurn()) {
+            triggerAiMove();
         }
         //加入红方或者黑方胜利的判断和显示
         }
+
+    private void triggerAiMove() {
+        if (blackAi == null) return;
+
+        new Thread(() -> {
+            try {
+                // 稍微等一会儿，看起来更自然
+                Thread.sleep(2000);
+
+                Move aiMove = blackAi.decideMove(model);
+                if (aiMove == null) return; // 没步可走
+
+                // 真正执行走棋必须在 EDT 上做（线程安全 + UI 刷新）
+                SwingUtilities.invokeLater(() -> {
+                    boolean moved = model.movePiece(
+                            aiMove.piece,
+                            aiMove.toRow,
+                            aiMove.toCol
+                    );
+                    if (moved) {
+                        // 通知棋盘重绘 + 触发下一轮逻辑
+                        boardPanel.repaint();
+                        onMoveSuccess(); // 再调用一次，可能轮到红方 & 检查胜负
+                    }
+                });
+            } catch (InterruptedException ignored) {}
+        }).start();
+    }
     }

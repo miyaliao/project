@@ -25,6 +25,13 @@ public class MoveTagColumn extends JPanel {
         labels[2].setText(text);
     }
 
+    public void deleteMove(String text){
+        // 记录往下挤
+        labels[2].setText(labels[1].getText());
+        labels[1].setText(labels[0].getText());
+        labels[0].setText(text);
+    }
+
     /** 设置这三个标签是否为“当前方”（不透明/半透明） */
     public void setActive(boolean active) {
         for (RoundMoveLabel label : labels) {

@@ -17,6 +17,8 @@ public class ChessBoardPanel extends JPanel {
     private int startRow = -1;
     private int startCol = -1;
     private java.util.List<Point> legalMoves = new java.util.ArrayList<>();
+    private Image bgImage;
+    private JLabel statusLabel;//状态板（显示将军或者游戏结束）
 
     /**
      * 单个棋盘格子的尺寸（px）
@@ -26,7 +28,7 @@ public class ChessBoardPanel extends JPanel {
     /**
      * 棋盘边界与窗口边界的边距
      */
-    private static final int MARGIN = 40;
+    private static final int MARGIN = 50;
 
     private static final int BOARD_MARGIN = 20;  // 外边距，用于画外框和阴影
     int left = MARGIN - BOARD_MARGIN;
@@ -56,6 +58,8 @@ public class ChessBoardPanel extends JPanel {
     public ChessBoardPanel(ChessBoardModel model, GameFrame gameFrame) {
         this.model = model;
         this.gameFrame = gameFrame;
+        bgImage = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\desktop.jpg").getImage();
+
 
         setPreferredSize(new Dimension(
                 CELL_SIZE * (ChessBoardModel.getCols() - 1) + MARGIN * 2,
@@ -71,6 +75,7 @@ public class ChessBoardPanel extends JPanel {
         });
 
     }
+
 
     private void handleMouseClick(int x, int y) {
         int col = Math.round((float)(x - MARGIN) / CELL_SIZE);
@@ -95,13 +100,12 @@ public class ChessBoardPanel extends JPanel {
             startCol = selectedPiece.getCol();//可以用于高亮
             boolean moved = model.movePiece(selectedPiece, row, col);
             if (moved){
+                gameFrame.onMoveSuccess();//如果成功移动会更新onMoveSucceess
                 // 启动动画：从 (startRow, startCol) 到 (row, col)
                 startMoveAnimation(selectedPiece, startRow, startCol, row, col);
                 selectedPiece = null;
                 updateLegalMoves();
                 //如果移动则调用gameFrame的函数，判断当前状态，或者做出变化
-                gameFrame.onMoveSuccess();
-
             }else {
                 AbstractPiece p = model.getPieceAt(row, col);
                 if (p != null && p.isRed() == model.isRedTurn()){
@@ -127,6 +131,9 @@ public class ChessBoardPanel extends JPanel {
 
         // Demo的GUI都是由Swing中基本的组件组成的，比如背景的格子是用许多个line组合起来实现的，棋子是先绘制一个circle再在上面绘制一个text实现的
         // 因此绘制GUI的过程中需要自己手动计算每个组件的位置（坐标）
+        g.drawImage(bgImage,
+                0,0,getWidth(),getHeight(),
+                this);
         drawBoard(g2d);
         drawPieces(g2d);
         drawLegalMoves(g2d);

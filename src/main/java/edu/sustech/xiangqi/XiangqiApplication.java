@@ -17,7 +17,8 @@ import java.io.IOException;
 public class XiangqiApplication {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            GameFrame gameFrame = new GameFrame();
+            MainFrame mainframe = new MainFrame();
+//            GameFrame gameFrame = new GameFrame();
 //            LoginFrame loginFrame = new LoginFrame();
         });
     }

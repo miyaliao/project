@@ -1,5 +1,7 @@
 package edu.sustech.xiangqi.model;
 
+import edu.sustech.xiangqi.GameFrame;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +15,7 @@ public class ChessBoardModel {
     public MoveRecorder recorder = new MoveRecorder();
 
 
+
     public enum GameState{
         ONGOING,
         RED_WIN,
@@ -21,7 +24,6 @@ public class ChessBoardModel {
     }
     private GameState gameState = GameState.ONGOING;
     private boolean redTurn = true;
-    private boolean opponentInCheck;
 
 
     public ChessBoardModel() {
@@ -98,18 +100,23 @@ public class ChessBoardModel {
         if (gameState != GameState.ONGOING){
             return false;
         }
-        //1、只能移动当前会合的棋子
-        if (redTurn != piece.isRed()){
-            return false;
-        }
-        //2、只能移动到合法的位置
+        //1、只能移动到合法的位置
         if (!isValidPosition(newRow, newCol)) {
             return false;
         }
-        //3、符合棋子的移动规则
+        //2、符合棋子的移动规则
         if (!piece.canMoveTo(newRow, newCol, this)) {
             return false;
         }
+
+
+        // —— 在修改任何状态之前，先把“之前的状态”存下来 ——
+        GameState prevState = gameState;
+        boolean prevRedTurn = redTurn;
+
+
+        int fromRow = piece.getRow();
+        int fromCol = piece.getCol();
 
         //4、如果目标位置有棋子，先实现吃子
         AbstractPiece target = getPieceAt(newRow, newCol);
@@ -126,20 +133,28 @@ public class ChessBoardModel {
             pieces.remove(target);
         }
 
+        //5、先把这一步完整记录下来（包括被吃的棋子 & 之前的状态）
+        recorder.addRecord(piece,
+                fromRow, fromCol,
+                newRow, newCol,
+                target,
+                prevState,
+                prevRedTurn,
+                false);
 
-
-
-        //5、记录下移动的位置并真正移动棋子
-        recorder.addRecord(piece, piece.getRow(), piece.getCol(), newRow, newCol);
         piece.moveTo(newRow, newCol);
+        //6改变回合
+        switchTurn();// isBlacktern
 
-
-
-        //6、检查是否将军,检查是否对该移动棋子的将军
-        opponentInCheck = isInCheck(!piece.isRed());
-
-        //7、改变回合
-        switchTurn();
+        //7、检查游戏是否结束
+        if (isOpponentInCheck()){
+            if (redTurn){
+                gameState =  GameState.RED_WIN;
+            }
+            else {
+                gameState = GameState.BLACK_WIN;
+            }
+        }
         return true;
     }
 
@@ -155,11 +170,6 @@ public class ChessBoardModel {
         return COLS;
     }
 
-    public String recordPosition(){
-
-        return "";
-    }
-
     //加入重启游戏的机制
     public void resetGame(){
         pieces.clear();
@@ -172,8 +182,15 @@ public class ChessBoardModel {
     public GameState showGameState(){
         return gameState;
     }
-    public boolean showIncheck(){
-        return opponentInCheck;
+
+    public boolean isCurrentSideInCheck() {
+        // redTurn == true → 轮到红方走，看红将是否被将军
+        return isInCheck(isRedTurn());
+    }
+
+    public boolean isOpponentInCheck() {
+        // redTurn == true → 轮到红方走，看红将是否被将军
+        return isInCheck(!isRedTurn());
     }
 
     //找到红方的将军
@@ -187,7 +204,7 @@ public class ChessBoardModel {
         return null;
     }
     //加入判断将军的机制
-    public boolean isInCheck(boolean red){ //红方棋子移动会检查会传入false
+    public boolean isInCheck(boolean red){ // 返回boolean RedIsINCheck
         AbstractPiece general = findGeneral(red);
         if (general == null){return false;}
         int gr = general.getRow();
@@ -200,5 +217,28 @@ public class ChessBoardModel {
             }
         }
         return false;
+    }
+
+    public void undo(boolean red){
+        if (recorder == null || recorder.isEmpty()){
+            return;
+        }
+
+        MoveRecorder.MoveRecord last = recorder.removeLast();
+        if (last == null) return;
+
+        AbstractPiece moved = last.getPiece();
+        moved.moveTo(last.getFromRow(), last.getFromCol());
+
+        AbstractPiece captured = last.getCaptured();
+        if (captured != null && !pieces.contains(captured)){
+            pieces.add(captured);
+        }
+
+        this.gameState = last.getPrevState();
+
+        this.redTurn = last.wasPrevRedTurn();
+
+
     }
 }
