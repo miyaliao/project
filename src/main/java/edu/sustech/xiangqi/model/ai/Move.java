@@ -1,6 +1,6 @@
 package edu.sustech.xiangqi.model.ai;
 
-import edu.sustech.xiangqi.model.AbstractPiece;
+import edu.sustech.xiangqi.model.piece.AbstractPiece;
 
 public class Move {
     public final AbstractPiece piece;
@@ -13,5 +13,17 @@ public class Move {
         this.fromCol = fromCol;
         this.toRow = toRow;
         this.toCol = toCol;
+    }
+
+    public AbstractPiece getPiece(){
+        return piece;
+    }
+
+    public int getToRow(){
+        return toRow;
+    }
+
+    public int getToCol(){
+        return toCol;
     }
 }

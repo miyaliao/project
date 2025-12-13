@@ -1,6 +1,8 @@
-package edu.sustech.xiangqi.model;
+package edu.sustech.xiangqi.model.piece;
 
-public class HorsePiece extends AbstractPiece{
+import edu.sustech.xiangqi.model.ChessBoardModel;
+
+public class HorsePiece extends AbstractPiece {
     public HorsePiece(String name, int row, int col, boolean isRed) {super(name, row, col, isRed);}
 
     public boolean canMoveTo(int targetRow, int targetCol, ChessBoardModel model){

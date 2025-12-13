@@ -1,4 +1,6 @@
-package edu.sustech.xiangqi.model;
+package edu.sustech.xiangqi.model.piece;
+
+import edu.sustech.xiangqi.model.ChessBoardModel;
 
 public class CannonPiece extends AbstractPiece {
     public CannonPiece(String name, int row, int col, boolean isRed) {

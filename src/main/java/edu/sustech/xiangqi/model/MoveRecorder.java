@@ -1,5 +1,7 @@
 package edu.sustech.xiangqi.model;
 
+import edu.sustech.xiangqi.model.piece.AbstractPiece;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

@@ -43,7 +43,7 @@ public class MenuButton extends JButton {
         }
 
 //         2. 填充浅灰色背景（稍微透明一点，显得柔和）
-        g2.setColor(new Color(0, 0, 0, 120));
+        g2.setColor(new Color(0, 0, 0, 100));
 
         g2.fillRoundRect(0,0,
                 getWidth(),

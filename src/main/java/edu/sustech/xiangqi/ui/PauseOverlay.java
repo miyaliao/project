@@ -1,7 +1,5 @@
 package edu.sustech.xiangqi.ui;
 
-import edu.sustech.xiangqi.GameFrame;
-
 import javax.swing.*;
 import java.awt.*;
 
@@ -15,17 +13,18 @@ public class PauseOverlay extends JPanel {
     public PauseOverlay(Runnable onResume,
                         Runnable onRestart,
                         Runnable onQuit,
-                        Runnable onRegret) {
+                        Runnable onRegret,
+                        boolean blackIsAi) {
         this.onResume = onResume;
         this.onRestart = onRestart;
         this.onQuit = onQuit;
         this.onRegret = onRegret;
         setOpaque(false);
         setLayout(new BorderLayout()); // 用布局管理器
-        initUI();
+        initUI(blackIsAi);
     }
 
-    private void initUI() {
+    private void initUI(boolean blackIsAi) {
         // 右侧的大黑框容器（类似截图里的那一块）
         JPanel rightPanel = new JPanel();
         rightPanel.setOpaque(false);
@@ -76,12 +75,22 @@ public class PauseOverlay extends JPanel {
             if (onQuit != null) onQuit.run();
         });
 
-        MenuButton regret = new MenuButton("悔棋");
-        Image img2 = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\menuPicture\\regret.jpg").getImage();
-        regret.setBackgroundImage(img2);
-        regret.addActionListener(e -> {
-            if (onRegret != null) onRegret.run();
-        });
+        MenuButton regret;
+        if (!blackIsAi){
+            regret = new MenuButton("悔棋");
+            Image img2 = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\menuPicture\\regret.jpg").getImage();
+            regret.setBackgroundImage(img2);
+            regret.addActionListener(e -> {
+                if (onRegret != null) onRegret.run();
+            });}
+        else {
+            regret = new MenuButton("认输");
+            Image img2 = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\menuPicture\\regret.jpg").getImage();
+            regret.setBackgroundImage(img2);
+            regret.addActionListener(e -> {
+                if (onRegret != null) onRegret.run();
+            });
+        }
 
 
         Font f = new Font("楷体", Font.BOLD, 32);

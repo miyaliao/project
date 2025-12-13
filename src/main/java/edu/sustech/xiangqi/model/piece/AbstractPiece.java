@@ -1,4 +1,6 @@
-package edu.sustech.xiangqi.model;
+package edu.sustech.xiangqi.model.piece;
+
+import edu.sustech.xiangqi.model.ChessBoardModel;
 
 public abstract class AbstractPiece {
     private final String name;

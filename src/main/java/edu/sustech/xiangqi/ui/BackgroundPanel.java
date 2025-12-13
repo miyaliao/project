@@ -8,7 +8,7 @@ public class BackgroundPanel extends JPanel {
 
     public BackgroundPanel(){
         bg = new ImageIcon(
-                    getClass().getResource("/images/high-angle-shot-white-black-rocks-wooden-plate-wooden-surface.jpg")).getImage();
+                    getClass().getResource("/images/env/002.jpg")).getImage();
         setLayout(null);
     }
 

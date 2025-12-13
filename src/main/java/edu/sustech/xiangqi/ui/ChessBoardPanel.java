@@ -1,8 +1,8 @@
 package edu.sustech.xiangqi.ui;
 
-import edu.sustech.xiangqi.GameFrame;
+import edu.sustech.xiangqi.Game.GameFrame;
 import edu.sustech.xiangqi.model.ChessBoardModel;
-import edu.sustech.xiangqi.model.AbstractPiece;
+import edu.sustech.xiangqi.model.piece.AbstractPiece;
 
 import javax.swing.*;
 import java.awt.*;

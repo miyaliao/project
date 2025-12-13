@@ -1,11 +1,9 @@
 package edu.sustech.xiangqi.model;
 
-import edu.sustech.xiangqi.GameFrame;
+import edu.sustech.xiangqi.model.piece.*;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class ChessBoardModel {
     // 储存棋盘上所有的棋子，要实现吃子的话，直接通过pieces.remove(被吃掉的棋子)删除就可以
@@ -181,6 +179,10 @@ public class ChessBoardModel {
     //加入显示游戏状态的函数
     public GameState showGameState(){
         return gameState;
+    }
+
+    public void setGameState(GameState gameState){
+        this.gameState = gameState;
     }
 
     public boolean isCurrentSideInCheck() {

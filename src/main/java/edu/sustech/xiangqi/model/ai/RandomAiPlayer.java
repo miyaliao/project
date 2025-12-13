@@ -1,6 +1,6 @@
 package edu.sustech.xiangqi.model.ai;
 
-import edu.sustech.xiangqi.model.AbstractPiece;
+import edu.sustech.xiangqi.model.piece.AbstractPiece;
 import edu.sustech.xiangqi.model.ChessBoardModel;
 
 import java.util.ArrayList;
