@@ -2,22 +2,14 @@ package edu.sustech.xiangqi.ui;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.File;
 
 public class PauseOverlay2 extends JPanel {
 
-    private Runnable onResume;
-    private Runnable onRestart;   // 新增
-    private final Runnable onQuit;
-    private final Runnable reSign;
+    private final JDialog owner;
 
-    public PauseOverlay2(Runnable onResume,
-                        Runnable onRestart,
-                        Runnable onQuit,
-                        Runnable reSign) {
-        this.onResume = onResume;
-        this.onRestart = onRestart;
-        this.onQuit = onQuit;
-        this.reSign = reSign;
+    public PauseOverlay2(JDialog owner) {
+        this.owner = owner;
         setOpaque(false);
         setLayout(new BorderLayout()); // 用布局管理器
         initUI();
@@ -32,7 +24,7 @@ public class PauseOverlay2 extends JPanel {
         rightPanel.setPreferredSize(new Dimension(800, 0)); // 宽度差不多就行
 
         // 标题
-        JLabel title = new JLabel("游戏暂停", SwingConstants.CENTER);
+        JLabel title = new JLabel("经典棋局", SwingConstants.CENTER);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         title.setFont(new Font("楷体", Font.BOLD, 28));
         title.setForeground(Color.WHITE);   // 白字
@@ -45,40 +37,40 @@ public class PauseOverlay2 extends JPanel {
         dialog.setOpaque(false);
         dialog.setPreferredSize(new Dimension(600,500));
         dialog.setBorder(BorderFactory.createEmptyBorder(60, 40, 200, 40));
-        dialog.setLayout(new GridLayout(2, 2, 10, 10));
+        dialog.setLayout(new GridLayout(1, 4, 10, 10));
 
-
-//        Dimension btnSize = new Dimension(60, 220); // 例如，宽220，高60
-
-        MenuButton resumeBtn = new MenuButton("继续游戏");
-        Image img = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\menuPicture\\continue.jpg").getImage();
+        MenuButton resumeBtn = new MenuButton("马跳潭溪");
+        Image img = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\Classical\\01.png").getImage();
         resumeBtn.setBackgroundImage(img);
         // 按钮事件
         resumeBtn.addActionListener(e -> {
-            if (onResume != null) onResume.run();
+//            File movesFile = new File("saves/" + username + "_slot" + slot + ".moves");
         });
 
-
-        MenuButton restartBtn = new MenuButton("重新开始");
-        Image img3 = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\menuPicture\\restart.png").getImage();
+        MenuButton restartBtn = new MenuButton("五虎靠山");
+        Image img3 = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\Classical\\02.png").getImage();
         restartBtn.setBackgroundImage(img3);
-        // 关键：重新开始按钮的事件
         restartBtn.addActionListener(e -> {
-            if (onRestart != null) onRestart.run();
+            // 关闭当前模态对话框（否则新 JFrame 可能被挡在后面）
+            java.awt.Window w = SwingUtilities.getWindowAncestor(restartBtn);
+            if (w != null) w.dispose();
+
+            File movesFile = new File("saves/555_slot1.moves");
+            new Huifang(movesFile,true); // 你构造器里已经 setVisible(true)
         });
 
-        MenuButton quitBtn = new MenuButton("返回主菜单");
-        Image img4 = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\menuPicture\\return.jpg").getImage();
+        MenuButton quitBtn = new MenuButton("赤壁鏖战");
+        Image img4 = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\Classical\\03.png").getImage();
         quitBtn.setBackgroundImage(img4);
         quitBtn.addActionListener(e -> {
-            if (onQuit != null) onQuit.run();
+
         });
 
-        MenuButton regret = new MenuButton("认输");
-        Image img2 = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\menuPicture\\regret.jpg").getImage();
+        MenuButton regret = new MenuButton("明皇遊宫");
+        Image img2 = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\Classical\\04.png").getImage();
         regret.setBackgroundImage(img2);
         regret.addActionListener(e -> {
-            if (reSign != null) reSign.run();
+
         });
 
 
@@ -93,6 +85,12 @@ public class PauseOverlay2 extends JPanel {
             b.setMargin(new Insets(5, 5, 5, 5)); // 上、左、下、右内边距各5像素
         }
 
+
+        JButton closeBtn = new JButton("退出");
+        closeBtn.setFont(new Font("楷体", Font.BOLD, 28));
+        closeBtn.addActionListener(e -> owner.dispose()); // 关闭对话框
+        closeBtn.setHorizontalAlignment(SwingConstants.CENTER);
+
 //        dialog.add(title);
         dialog.add(resumeBtn);
         dialog.add(restartBtn);
@@ -102,13 +100,10 @@ public class PauseOverlay2 extends JPanel {
         // 组装在 rightPanel
         rightPanel.add(title);
         rightPanel.add(dialog);
+        rightPanel.add(closeBtn);
 
         // 把右侧容器加到 EAST，这样整块就贴在界面的右边
-        add(rightPanel, BorderLayout.EAST);
-
-
-
-
+        add(rightPanel, BorderLayout.CENTER);
 
 //        restartBtn.addActionListener(e -> );
 //         restartBtn, quitBtn：在外面 new PauseOverlay 的时候，

@@ -47,7 +47,7 @@ public class MoveRecorder {
     }
 
     // 现在记录的是 MoveRecord，而不是单纯的 String
-    private final List<MoveRecord> records = new ArrayList<>();
+    private static final List<MoveRecord> records = new ArrayList<>();
     // 供 ChessBoardModel 调用：记录完整的一步
     public void addRecord(AbstractPiece piece,
                           int fromRow, int fromCol,
@@ -61,11 +61,11 @@ public class MoveRecorder {
                 captured, prevState, prevRedTurn, prevInCheck
         ));
     }
-    public boolean isEmpty() {
+    public static boolean isEmpty() {
         return records.isEmpty();
     }
 
-    public MoveRecord removeLast() {
+    public static MoveRecord removeLast() {
         if (records.isEmpty()) return null;
         return records.remove(records.size() - 1);
     }

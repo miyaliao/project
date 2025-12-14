@@ -4,6 +4,7 @@ package edu.sustech.xiangqi.frame;
 import edu.sustech.xiangqi.Game.HotSeatFrame;
 import edu.sustech.xiangqi.Game.LimitGame;
 import edu.sustech.xiangqi.Game.VScomputer;
+import edu.sustech.xiangqi.LoginFrame;
 import edu.sustech.xiangqi.ui.MenuButton;
 
 import javax.swing.*;
@@ -30,7 +31,7 @@ public class CompePanel extends JPanel {
         HotSeat = new MenuButton("热座模式");
         VsComputer = new MenuButton("人机对战");
         LimitTime = new MenuButton("限时模式");
-        Classical = new MenuButton("残局模式");
+        Classical = new MenuButton("存档模式");
 
         Image img1 = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\Mainpicture\\hotseat.png").getImage();
         Image img2 = new ImageIcon("C:\\Users\\86181\\Desktop\\projects\\src\\main\\resources\\images\\Mainpicture\\02.png").getImage();
@@ -51,7 +52,9 @@ public class CompePanel extends JPanel {
         LimitTime.addActionListener(e -> {
             LimitGame limitGame = new LimitGame(this);
         });
-        Classical.addActionListener(e -> {});
+        Classical.addActionListener(e -> {
+            LoginFrame login = new LoginFrame();
+        });
 
         Font f = new Font("楷体", Font.BOLD, 32);
         for (JButton b : new JButton[]{HotSeat, VsComputer, LimitTime, Classical}) {

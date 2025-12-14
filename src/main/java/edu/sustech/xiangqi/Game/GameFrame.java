@@ -8,6 +8,8 @@ import edu.sustech.xiangqi.ui.*;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
 import java.util.List;
 
 public abstract class GameFrame extends JFrame {
@@ -49,6 +51,7 @@ public abstract class GameFrame extends JFrame {
 
         //加入棋盘
         model = new ChessBoardModel();
+//        model.setPiece1();
         initStatusLabel();
         boardPanel = new ChessBoardPanel(model, this);
         boardPanel.setOpaque(false);
@@ -60,8 +63,6 @@ public abstract class GameFrame extends JFrame {
         Dimension boardSize = boardPanel.getPreferredSize();
         boardPanel.setBounds(400,30, boardSize.width, boardSize.height);
         bgpanel.add(boardPanel);
-
-
 
 
         // 加入两个“最近三步”棋谱标签列
@@ -109,7 +110,6 @@ public abstract class GameFrame extends JFrame {
     }
 
     PauseOverlay pauseOverlay;
-    private PauseOverlay2 pauseOverlay2;
     private boolean paused = false;
 
     public boolean isPaused() {
@@ -159,7 +159,7 @@ public abstract class GameFrame extends JFrame {
     }
 
     void updateLastThreeTags() {
-        List<String> all = model.getRecorder().getRecords();
+        List<String> all = model.getMoveRecorder().getRecords();
         if (all.isEmpty()) return;
         // 最后一条就是刚刚走的那一步
         String lastMove = all.get(all.size() - 1);
@@ -177,7 +177,7 @@ public abstract class GameFrame extends JFrame {
     }
 
     void remainTags() {
-        List<String> all = model.getRecorder().getRecords();
+        List<String> all = model.getMoveRecorder().getRecords();
         int index = all.size();
         boolean red = model.isRedTurn(); // 红方悔棋，isredturn,
         if (index>=6) {

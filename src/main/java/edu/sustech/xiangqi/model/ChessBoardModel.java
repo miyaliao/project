@@ -1,7 +1,9 @@
 package edu.sustech.xiangqi.model;
 
+import edu.sustech.xiangqi.ReplayRecorder;
 import edu.sustech.xiangqi.model.piece.*;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,7 +12,9 @@ public class ChessBoardModel {
     private final List<AbstractPiece> pieces;
     private static final int ROWS = 10;
     private static final int COLS = 9;
-    public MoveRecorder recorder = new MoveRecorder();
+    private MoveRecorder moveRecorder = new MoveRecorder();
+    private ReplayRecorder replayRecorder = new ReplayRecorder(); // 周：回放用坐标，我做的回放用到的是这个，起名有点像，要注意
+
 
 
 
@@ -66,6 +70,29 @@ public class ChessBoardModel {
         pieces.add(new ChariotPiece("车", 9, 8, true));
         pieces.add(new CannonPiece("炮", 7, 1, true));
         pieces.add(new CannonPiece("炮", 7, 7, true));
+    }
+
+    public void setPiece1() {
+        pieces.clear();
+        // 黑方棋子
+        pieces.add(new GeneralPiece("將", 1, 3, false));
+        pieces.add(new SoldierPiece("卒", 8, 4, false));
+        pieces.add(new ElephantPiece("象", 2, 4, false));
+        pieces.add(new ElephantPiece("象", 2, 0, false));
+        pieces.add(new AdvisorPiece("仕", 1, 4, false));
+        pieces.add(new AdvisorPiece("仕", 2, 5, false));
+        pieces.add(new ChariotPiece("车", 8, 6, false));
+        pieces.add(new ChariotPiece("车", 0, 8, false));
+        pieces.add(new CannonPiece("炮", 2, 2, false));
+
+
+        // 红方棋子
+        pieces.add(new GeneralPiece("帅", 9, 5, true));
+        pieces.add(new SoldierPiece("兵", 1, 5, true));
+        pieces.add(new HorsePiece("马", 3, 5, true));
+        pieces.add(new ChariotPiece("车", 3, 1, true));
+        pieces.add(new CannonPiece("炮", 5, 0, true));
+        pieces.add(new CannonPiece("炮", 0, 0, true));
     }
 
     public List<AbstractPiece> getPieces() {
@@ -132,13 +159,9 @@ public class ChessBoardModel {
         }
 
         //5、先把这一步完整记录下来（包括被吃的棋子 & 之前的状态）
-        recorder.addRecord(piece,
-                fromRow, fromCol,
-                newRow, newCol,
-                target,
-                prevState,
-                prevRedTurn,
-                false);
+        moveRecorder.addRecord(piece, fromRow, fromCol, newRow, newCol,
+                target, prevState, prevRedTurn, false);
+        replayRecorder.addRecord(piece, fromRow, fromCol, newRow, newCol);
 
         piece.moveTo(newRow, newCol);
         //6改变回合
@@ -156,9 +179,10 @@ public class ChessBoardModel {
         return true;
     }
 
-    public MoveRecorder getRecorder(){
-        return recorder;
+    public MoveRecorder getMoveRecorder(){
+        return moveRecorder;
     }
+    public ReplayRecorder getReplayRecorder(){return replayRecorder;}
 
     public static int getRows() {
         return ROWS;
@@ -222,11 +246,11 @@ public class ChessBoardModel {
     }
 
     public void undo(boolean red){
-        if (recorder == null || recorder.isEmpty()){
+        if (moveRecorder == null || MoveRecorder.isEmpty()){
             return;
         }
 
-        MoveRecorder.MoveRecord last = recorder.removeLast();
+        MoveRecorder.MoveRecord last = MoveRecorder.removeLast();
         if (last == null) return;
 
         AbstractPiece moved = last.getPiece();
@@ -236,11 +260,135 @@ public class ChessBoardModel {
         if (captured != null && !pieces.contains(captured)){
             pieces.add(captured);
         }
-
         this.gameState = last.getPrevState();
-
         this.redTurn = last.wasPrevRedTurn();
+    }
 
 
+
+
+    //周：下面是我的存档部分
+    public void clearPieces(){
+        pieces.clear();
+    }
+
+    public void addPiece(AbstractPiece p){
+        pieces.add(p);
+    }
+
+    public void setRedTurn(boolean redTurn){
+        this.redTurn = redTurn;
+    }
+
+    //周：下面一段是做存档文件是否损坏判断的
+    public boolean loadFromFile(File file){//周：传入的具体存档
+
+        try{
+            java.util.Scanner in = new java.util.Scanner(file, "UTF-8");//周：用来一行一行读取文件内容，UTF-8 → 用来兼容中文棋子名（帅、炮、象）
+
+            // --- 先检查 TIME 行 ---
+            if(!in.hasNextLine())//周：有没有下一行？如果没有 = 文件为空 = 损坏
+            {
+                return false;
+            }
+            String line = in.nextLine();//周：读取整行
+            if(!line.startsWith("TIME,"))//周：必须以 "TIME," 开头
+            {
+                return false;
+            }
+
+            // --- 检查 TURN 行 ---
+            if(!in.hasNextLine())
+            {
+                return false;
+            }
+            String turnLine = in.nextLine();
+            if(!turnLine.startsWith("TURN,"))
+            {
+                return false;
+            }
+
+            boolean redTurn = turnLine.contains("RED");
+            this.setRedTurn(redTurn);
+
+            // --- 清空棋子 ---
+            this.clearPieces();//周：把之前的棋局全部删掉，准备加载新的数据。
+
+            // --- 解析棋子 ---
+            while(in.hasNextLine())
+            {
+                line = in.nextLine();
+                String[] arr = line.split(",");//周：分割数据，碰到逗号就分。
+
+                if(arr.length != 4)
+                {
+                    return false;
+                }
+
+                String name = arr[0];
+                String color = arr[1];
+
+                int row, col;
+
+                try{
+                    row = Integer.parseInt(arr[2]);
+                    col = Integer.parseInt(arr[3]);
+                }catch(Exception e){
+                    return false;   //周： 坐标不是数字 → 损坏
+                }
+
+                boolean isRed = color.equals("RED");
+
+                AbstractPiece p = createPieceByName(name, row, col, isRed);
+                if(p == null)
+                {
+                    return false;  //周：棋子名未知 → 损坏，比如把帅改成周华丽。
+                }
+
+                this.addPiece(p);//周：加入棋子到棋盘
+            }
+
+            return true; // 周：读取成功
+
+        }catch(Exception e){
+            return false; // 周：文件不存在/读不了 → 损坏
+        }
+    }
+
+    // ★★★★★ 根据棋子名称创建正确的棋子对象（读档专用）★★★★★
+    private AbstractPiece createPieceByName(String name, int row, int col, boolean isRed){
+
+        switch(name){
+            case "將":
+            case "帅":
+                return new GeneralPiece(name, row, col, isRed);
+
+            case "卒":
+            case "兵":
+                return new SoldierPiece(name, row, col, isRed);
+
+            case "马":
+                return new HorsePiece(name, row, col, isRed);
+
+            case "象":
+                return new ElephantPiece(name, row, col, isRed);
+
+            case "仕":
+                return new AdvisorPiece(name, row, col, isRed);
+
+            case "车":
+                return new ChariotPiece(name, row, col, isRed);
+
+            case "炮":
+                return new CannonPiece(name, row, col, isRed);
+
+            default:
+                System.out.println("未知棋子名称：" + name);
+                return null;
+        }
+    }
+    public void forceMove(AbstractPiece p, int newRow, int newCol){
+        pieces.remove(getPieceAt(newRow, newCol));
+        p.moveTo(newRow, newCol);   // 周：在回放中跳过所有规则，只修改棋子坐标，因为有上一步的选项，不符合规则
     }
 }
