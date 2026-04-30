@@ -1,78 +1,78 @@
-# Chinese Chess Game System
+# 🎮 Chinese Chess Game System
 
 A feature-rich Chinese Chess (Xiangqi) game system developed as a course project for **CS109 at Southern University of Science and Technology (SUSTech)**.
 
 This project was selected as **one of only two showcased projects** in a class of **150+ students**, recognizing its completeness, user experience, and implementation quality.
 
-## Overview
+## 📖 Overview
 
 Chinese Chess Game System is an interactive Xiangqi application that supports account login, game saving and loading, replay playback, and multiple gameplay modes. The project aims to provide a complete local Chinese Chess experience with clear rule validation, smooth user interaction, and practical AI gameplay.
 
-## Features
+## ✨ Features
 
-### Account System
+### 👤 Account System
 
-- User registration and login
-- Personalized access to saved games and replay records
+- 👤 User registration and login
+- 🎮 Personalized access to saved games and replay records
 
-### Multiple Gameplay Modes
+### 🎯 Multiple Gameplay Modes
 
-- **Timed Mode**  
+- ⏱️ **Timed Mode**  
   Play Chinese Chess under time constraints.
 
-- **Human vs AI Mode**  
+- 🤖 **Human vs AI Mode**  
   Play against an AI opponent implemented with a greedy algorithm.
 
-- **Hot-seat Mode**  
+- 🔥 **Hot-seat Mode**  
   Two players can play against each other on the same device.
 
-- **Classic Endgames Mode**  
+- 📚 **Classic Endgames Mode**  
   Practice classic Xiangqi endgame scenarios.
 
-### Save and Load
+### 💾 Save and Load
 
-- Save unfinished games
-- Load previous game states and continue playing
+- 💾 Save unfinished games
+- 🎯 Load previous game states and continue playing
 
-### Replay System
+### 🎬 Replay System
 
-- Record moves during gameplay
-- Replay completed games step by step
-- Review previous matches for analysis and demonstration
+- 🎥 Record moves during gameplay
+- ▶️ Replay completed games step by step
+- 🔍 Review previous matches for analysis and demonstration
 
-### Piece Rule Validation
+### ✅ Piece Rule Validation
 
-- Implemented movement logic for different Xiangqi pieces
-- Prevents illegal moves based on Chinese Chess rules
-- Ensures valid gameplay flow
+- ♞ Implemented movement logic for different Xiangqi pieces
+- 🚫 Prevents illegal moves based on Chinese Chess rules
+- ✅ Ensures valid gameplay flow
 
-### User Interface
+### 🎨 User Interface
 
-- Designed an intuitive and interactive game interface
-- Provides clear board visualization and piece movement feedback
-- Improves overall usability and gameplay experience
+- 🎯 Designed an intuitive and interactive game interface
+- 🎨 Provides clear board visualization and piece movement feedback
+- ⚡ Improves overall usability and gameplay experience
 
-## My Contributions
+## 👨‍💻 My Contributions
 
 I was mainly responsible for:
 
-- UI design and implementation
-- Chinese Chess piece movement rule logic
-- Replay module design and development
-- Integration of user interactions with core gameplay logic
+- 🎨 UI design and implementation
+- ♟️ Chinese Chess piece movement rule logic
+- 🎬 Replay module design and development
+- 🔗 Integration of user interactions with core gameplay logic
 
-## AI Strategy
+## 🤖 AI Strategy
 
 The Human-vs-AI mode uses a greedy algorithm. The AI evaluates available moves based on immediate board advantage, such as capturing valuable opponent pieces and improving the current game state.
 
-## Project Highlights
+## ⭐ Project Highlights
 
-- Developed as a **CS109 course project at Southern University of Science and Technology**
-- Selected as **one of two showcased projects** among **150+ students**
-- Implemented a complete Chinese Chess game workflow, including login, gameplay, save/load, and replay
-- Designed and implemented key gameplay logic and UI modules
-- Supported four different gameplay modes for a richer user experience
-## Project Structure
+- 🎓 Developed as a **CS109 course project at Southern University of Science and Technology**
+- 🏆 Selected as **one of two showcased projects** among **150+ students**
+- 🎮 Implemented a complete Chinese Chess game workflow, including login, gameplay, save/load, and replay
+- 🚀 Designed and implemented key gameplay logic and UI modules
+- 🎯 Supported four different gameplay modes for a richer user experience
+## 📁 Project Structure
 
 ```text
 Chinese-Chess-Game/
@@ -153,14 +153,14 @@ Chinese-Chess-Game/
 └── ...
 ```
 
-## Getting Started
+## 🚀 Getting Started
 
-### Prerequisites
+### 📋 Prerequisites
 
-- **Java Development Kit (JDK)** 8 or higher
-- **Maven** 3.6+ (for building)
+- 📦 **Java Development Kit (JDK)** 8 or higher
+- 🔧 **Maven** 3.6+ (for building)
 
-### Installation
+### ⬇️ Installation
 
 Clone the repository:
 
@@ -169,7 +169,7 @@ git clone https://github.com/your-username/chinese-chess-game.git
 cd Chinese-Chess-Game
 ```
 
-### Run the Project
+### ▶️ Run the Project
 
 **Method 1: Using Maven**
 
@@ -189,42 +189,46 @@ javac -encoding UTF-8 -d target/classes -sourcepath src/main/xiangqi $(find src/
 java -cp target/classes xiangqi.XiangqiApplication
 ```
 
-### Game Files
+### 📂 Game Files
 
 - **user.txt** - Stores registered usernames
 - **password.txt** - Stores user passwords (plaintext, for educational purposes)
 - **saves/** - Directory containing saved game files
 
-## How to Play
+## 🕹️ How to Play
 
-1. **Register/Login** - Create an account or log in with existing credentials
-2. **Select Game Mode**:
-   - **Timed Mode** - Play with time constraints
-   - **Human vs AI** - Challenge the greedy algorithm AI
-   - **Hot-seat Mode** - Two-player local multiplayer
-   - **Classic Endgames** - Practice famous endgame scenarios
-3. **Save/Load** - Save your progress and resume later from the main menu
-4. **Replay** - Review completed games move by move
+1. **Register/Login** 🔑 - Create an account or log in with existing credentials
+2. **Select Game Mode** 🎮:
+   - ⏱️ **Timed Mode** - Play with time constraints
+   - 🤖 **Human vs AI** - Challenge the greedy algorithm AI
+   - 🔥 **Hot-seat Mode** - Two-player local multiplayer
+   - 📚 **Classic Endgames** - Practice famous endgame scenarios
+3. **Save/Load** 💾 - Save your progress and resume later from the main menu
+4. **Replay** 🎬 - Review completed games move by move
 
-## Screenshots
+## 📸 Screenshots
 
-Add screenshots of the game interface here.
+Game interface screenshots:
 
-![Login Page](src/main/resources/images/Mainpicture/login.png)
-![Game Board](src/main/resources/images/Mainpicture/board.png)
-![Replay Mode](src/main/resources/images/save-and-load/replay.png)
+| Main Menu | Game Board | Settings |
+|-----------|-----------|-----------|
+| ![Main Menu Background](src/main/resources/images/Mainpicture/bg.png) | ![Game Mode - Robot](src/main/resources/images/Mainpicture/robot.png) | ![Settings](src/main/resources/images/Mainpicture/gear.png) |
 
-## Future Improvements
+| Hot-seat Mode | Tutorial | Save/Load |
+|-----------|-----------|-----------|
+| ![Hot-seat Mode](src/main/resources/images/Mainpicture/hotseat.png) | ![Tutorial](src/main/resources/images/Mainpicture/tutorial.jpg) | ![Save/Load Interface](src/main/resources/images/Mainpicture/img.png) |
 
-- Improve AI strategy with minimax and alpha-beta pruning
-- Add online multiplayer support
-- Enhance replay controls with faster forward/backward
-- Add difficulty levels for AI mode
-- Improve UI animations and visual effects
-- Add sound effects for game events
-- Implement a more secure user authentication system
+## 🔮 Future Improvements
 
-## License
+- 🧠 Improve AI strategy with minimax and alpha-beta pruning
+- 🌐 Add online multiplayer support
+- ⏩ Enhance replay controls with faster forward/backward
+- 🎚️ Add difficulty levels for AI mode
+- ✨ Improve UI animations and visual effects
+- 🔊 Add sound effects for game events
+- 🔐 Implement a more secure user authentication system
+
+## 📜 License
 
 This project is for educational purposes.
 You may modify the license section according to your needs.
