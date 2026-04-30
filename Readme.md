@@ -1,8 +1,15 @@
 # 🎮 Chinese Chess Game System
 
-A feature-rich Chinese Chess (Xiangqi) game system developed as a course project for **CS109 at Southern University of Science and Technology (SUSTech)**.
 
-This project was selected as **one of only two showcased projects** in a class of **150+ students**, recognizing its completeness, user experience, and implementation quality.
+## ⭐ Project Highlights
+
+- 🎓 Developed as a **CS109 course project at Southern University of Science and Technology**
+- 🏆 Selected as **one of two showcased projects** among **150+ students**
+- 🎮 Implemented a complete Chinese Chess game workflow, including login, gameplay, save/load, and replay
+- 🚀 Designed and implemented key gameplay logic and UI modules
+- 🎯 Supported four different gameplay modes for a richer user experience
+
+A feature-rich Chinese Chess (Xiangqi) game system developed as a course project for **CS109 at Southern University of Science and Technology (SUSTech)**.
 
 ## 📖 Overview
 
@@ -65,13 +72,6 @@ I was mainly responsible for:
 
 The Human-vs-AI mode uses a greedy algorithm. The AI evaluates available moves based on immediate board advantage, such as capturing valuable opponent pieces and improving the current game state.
 
-## ⭐ Project Highlights
-
-- 🎓 Developed as a **CS109 course project at Southern University of Science and Technology**
-- 🏆 Selected as **one of two showcased projects** among **150+ students**
-- 🎮 Implemented a complete Chinese Chess game workflow, including login, gameplay, save/load, and replay
-- 🚀 Designed and implemented key gameplay logic and UI modules
-- 🎯 Supported four different gameplay modes for a richer user experience
 ## 📁 Project Structure
 
 ```text
